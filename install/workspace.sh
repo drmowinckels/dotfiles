@@ -19,7 +19,7 @@ if [ ! -f "$info_file" ]; then
     exit 0
 fi
 
-tail -n +2 "$info_file" | while IFS=$'\t' read -r folder_path remote_url; do
+tail -n +2 "$info_file" | while IFS="$(printf '\t')" read -r folder_path remote_url; do
     [ -z "$folder_path" ] && continue
 
     dest_dir="${workspace}/${folder_path}"

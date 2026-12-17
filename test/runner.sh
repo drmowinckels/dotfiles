@@ -1,4 +1,5 @@
 #!/bin/sh
+# shellcheck disable=SC1090
 
 echo "================================"
 echo "Testing Dotfiles Configuration"
@@ -10,10 +11,17 @@ TEST_DIR="$DOTFILES/test"
 
 . "$TEST_DIR/lib/utils.sh"
 
-for test_file in "$TEST_DIR/tests/"*.sh; do
-    . "$test_file"
-    echo ""
-done
+if [ $# -gt 0 ]; then
+    for name in "$@"; do
+        . "$TEST_DIR/tests/$name.sh"
+        echo ""
+    done
+else
+    for test_file in "$TEST_DIR/tests/"*.sh; do
+        . "$test_file"
+        echo ""
+    done
+fi
 
 echo "================================"
 echo "Test Results"

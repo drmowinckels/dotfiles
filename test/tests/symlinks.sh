@@ -14,7 +14,8 @@ test_symlink() {
   elif [ ! -e "$link" ]; then
     error "$name: Symlink exists but target is broken: $link"
   else
-    local actual_target=$(readlink "$link")
+    local actual_target
+    actual_target=$(readlink "$link")
     if [ "$actual_target" = "$expected_target" ]; then
       success "$name"
     elif [ "$allow_mackup" = true ] && echo "$actual_target" | grep -q "Mackup"; then

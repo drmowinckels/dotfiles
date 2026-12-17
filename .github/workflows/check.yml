@@ -1,0 +1,30 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Link checkout to ~/.dotfiles
+        run: ln -s "$GITHUB_WORKSPACE" "$HOME/.dotfiles"
+
+      - name: Shell syntax and lint
+        run: |
+          brew install shellcheck
+          shellcheck -S warning -e SC3043 install/*.sh install/lib/*.sh test/runner.sh test/lib/*.sh test/tests/*.sh config/bin/*.sh
+          for f in config/env/*.zsh config/env/zshrc config/env/zshenv; do zsh -n "$f"; done
+
+      - name: JSON configs parse
+        run: |
+          for f in config/claude/.mcp.json config/claude/settings.json config/vscode/settings.json config/vscode/keybindings.json; do
+            jq empty "$f"
+          done
+
+      - name: Repo-level tests
+        run: sh test/runner.sh files scripts security launchd
